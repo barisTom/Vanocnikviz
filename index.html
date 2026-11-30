@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vánoční výprava: Kvíz o poklad</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.15);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --success: #22c55e;
+      --error: #ef4444;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg-dark) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      line-height: 1.5;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      line-height: 1.25;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      line-height: 1.35;
+      margin-bottom: 18px;
+      color: #fff;
+    }
+
+    p {
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .progress-wrap {
+      margin-bottom: 18px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #d97706, #fbbf24);
+      transition: width 0.3s ease;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    .option-btn.correct {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: var(--success);
+      color: #dcfce7;
+    }
+
+    .option-btn.wrong {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: var(--error);
+      color: #fee2e2;
+    }
+
+    .feedback {
+      min-height: 24px;
+      font-size: 0.95rem;
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+
+    .feedback.error {
+      color: #fca5a5;
+    }
+
+    .feedback.success {
+      color: #86efac;
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .win-box {
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 12px;
+    }
+
+    .win-title {
+      color: #86efac;
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <!-- Úvodní obrazovka -->
+    <section id="start-screen">
+      <span class="badge">Vánoční výzva</span>
+      <h1>Cesta za vánočním pokladem</h1>
+      <p>
+        Čeká tě 10 otázek ze světů Pána prstenů, Harryho Pottera a cestování.
+        Odpověz na všechny správně a odemkne se ti vánoční výhra!
+      </p>
+      <button id="start-btn" class="primary-btn">Začít kvíz</button>
+    </section>
+
+    <!-- Kvízová obrazovka -->
+    <section id="quiz-screen" class="hidden">
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="category-label">Kategorie</span>
+          <span id="counter-label">Otázka 1 / 10</span>
+        </div>
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <h2 id="question-text">Text otázky</h2>
+      <div id="options-list" class="options"></div>
+      <div id="feedback-box" class="feedback"></div>
+      <button id="next-btn" class="primary-btn" disabled>Další otázka</button>
+    </section>
+
+    <!-- Výherní obrazovka -->
+    <section id="win-screen" class="hidden">
+      <span class="badge">Úkol splněn</span>
+      <h1>Gratulujeme!</h1>
+      <div class="win-box">
+        <div class="win-title">Vyhráváš vánoční finanční odměnu!</div>
+        <p style="color: #f8fafc; margin-bottom: 8px;">
+          Skvělá práce, prošla jsi všemi zkouškami. Výhra ti bude brzy převedena na účet.
+        </p>
+        <p style="margin-bottom: 0; font-size: 0.95rem;">
+          Šťastné a veselé Vánoce a spoustu dalších skvělých cest i kouzelných zážitků!
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        category: "Harry Potter",
+        question: "Jak se jmenuje ulice v Kvikálkově, kde bydlí Dursleyovi?",
+        options: ["Zobí ulice", "Příčná ulice", "Obrtlá ulice", "Godrikův důl"],
+        correct: 0
+      },
+      {
+        category: "Harry Potter",
+        question: "Jaký tvar má patron Harryho Pottera?",
+        options: ["Fénix", "Laň / jelen", "Vydra", "Hippogryf"],
+        correct: 1
+      },
+      {
+        category: "Harry Potter",
+        question: "Který kouzelnický sport se hraje ve vzduchu na košťatech?",
+        options: ["Čarodějnický šach", "Famfrpál", "Klub soubojníků", "Trojkové klání"],
+        correct: 1
+      },
+      {
+        category: "Pán prstenů",
+        question: "Kdo nese Jediný prsten většinu cesty do Mordoru?",
+        options: ["Samvěd Křepelka", "Frodo Pytlík", "Aragorn", "Legolas"],
+        correct: 1
+      },
+      {
+        category: "Pán prstenů",
+        question: "Jak se jmenuje kouzelník, který se vrací jako Bílý?",
+        options: ["Radagast", "Saruman", "Gandalf", "Elrond"],
+        correct: 2
+      },
+      {
+        category: "Pán prstenů",
+        question: "Jak se jmenuje prastarý les, kde smrkáčci potkají enty?",
+        options: ["Temný hvozd", "Fangorn", "Lórien", "Roklinka"],
+        correct: 1
+      },
+      {
+        category: "Cestování",
+        question: "Které evropské město je proslulé svým Karlův mostem přes Vltavu?",
+        options: ["Vídeň", "Praha", "Budapešť", "Drážďany"],
+        correct: 1
+      },
+      {
+        category: "Cestování",
+        question: "Ve které jihoamerické zemi se nachází slavné památky Machu Picchu?",
+        options: ["Chile", "Bolívie", "Peru", "Kolumbie"],
+        correct: 2
+      },
+      {
+        category: "Cestování",
+        question: "Který oceán odděluje Evropu od Severní Ameriky?",
+        options: ["Indický oceán", "Tichý oceán", "Atlantský oceán", "Severní ledový oceán"],
+        correct: 2
+      },
+      {
+        category: "Cestování",
+        question: "Jaké hlavní město má Island?",
+        options: ["Oslo", "Reykjavík", "Helsinky", "Stockholm"],
+        correct: 1
+      }
+    ];
+
+    let currentIndex = 0;
+    let solvedCurrent = false;
+
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const winScreen = document.getElementById("win-screen");
+
+    const startBtn = document.getElementById("start-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const categoryLabel = document.getElementById("category-label");
+    const counterLabel = document.getElementById("counter-label");
+    const progressFill = document.getElementById("progress-fill");
+    const questionText = document.getElementById("question-text");
+    const optionsList = document.getElementById("options-list");
+    const feedbackBox = document.getElementById("feedback-box");
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      solvedCurrent = false;
+      nextBtn.disabled = true;
+      nextBtn.textContent = currentIndex === questions.length - 1 ? "Zobrazit výhru" : "Další otázka";
+
+      categoryLabel.textContent = q.category;
+      counterLabel.textContent = `Otázka ${currentIndex + 1} / ${questions.length}`;
+      progressFill.style.width = `${(currentIndex / questions.length) * 100}%`;
+      questionText.textContent = q.question;
+      feedbackBox.textContent = "";
+      feedbackBox.className = "feedback";
+      optionsList.innerHTML = "";
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.textContent = optText;
+        btn.addEventListener("click", () => handleAnswer(idx, btn));
+        optionsList.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(selectedIdx, clickedBtn) {
+      if (solvedCurrent) return;
+
+      const q = questions[currentIndex];
+      const allButtons = optionsList.querySelectorAll(".option-btn");
+
+      if (selectedIdx === q.correct) {
+        solvedCurrent = true;
+        clickedBtn.classList.add("correct");
+        allButtons.forEach((b) => (b.disabled = true));
+        feedbackBox.textContent = "Správně! Můžeš pokračovat dál.";
+        feedbackBox.className = "feedback success";
+        nextBtn.disabled = false;
+      } else {
+        clickedBtn.classList.add("wrong");
+        clickedBtn.disabled = true;
+        feedbackBox.textContent = "To není ono – zkus jinou možnost.";
+        feedbackBox.className = "feedback error";
+      }
+    }
+
+    startBtn.addEventListener("click", () => {
+      startScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      currentIndex = 0;
+      renderQuestion();
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (!solvedCurrent) return;
+      currentIndex += 1;
+
+      if (currentIndex < questions.length) {
+        renderQuestion();
+      } else {
+        progressFill.style.width = "100%";
+        quizScreen.classList.add("hidden");
+        winScreen.classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>
