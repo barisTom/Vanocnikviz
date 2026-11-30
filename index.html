@@ -190,6 +190,7 @@
     .actions {
       margin-top: 18px;
       display: flex;
+      flex-wrap: wrap;
       justify-content: flex-end;
       gap: 12px;
     }
@@ -216,6 +217,23 @@
       opacity: 0.45;
       cursor: not-allowed;
       box-shadow: none;
+    }
+
+    .btn-secondary {
+      padding: 13px 18px;
+      border-radius: 13px;
+      border: 1px solid rgba(245, 200, 105, 0.45);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--gold);
+      font-weight: 600;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-1px);
+      background: rgba(245, 200, 105, 0.14);
     }
 
     /* Vítězná obrazovka a animace */
@@ -372,7 +390,7 @@
       },
       {
         category: "Cestování & dobrodružství",
-        q: "10. Jak se jmenuje slavný alpský horský průsmyk / trasa nebo ikonický symbol hor – co je nejznámější vrchol Alp?",
+        q: "10. Jaký je nejznámější a nejvyšší vrchol Alp?",
         options: ["Mont Blanc", "Kilimandžáro", "Mount Fuji", "Elbrus"],
         correct: 0,
         hint: "Leží na pomezí Francie a Itálie a jeho název znamená Bílý hora."
@@ -382,6 +400,66 @@
     const app = document.getElementById("app");
     let currentIndex = 0;
     let answeredCorrectly = false;
+    let audioCtx = null;
+
+    // Syntetizovaná slavnostní fanfára (Web Audio API)
+    function playFanfare() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+
+        // Slavnostní melodie: C5 - E5 - G5 - C6 (krátká pauza) - G5 - C6 (dlouhý akord)
+        const notes = [
+          { freq: 523.25, start: 0.00, dur: 0.14, gain: 0.16 }, // C5
+          { freq: 659.25, start: 0.14, dur: 0.14, gain: 0.16 }, // E5
+          { freq: 783.99, start: 0.28, dur: 0.14, gain: 0.17 }, // G5
+          { freq: 1046.50, start: 0.44, dur: 0.28, gain: 0.20 }, // C6
+          { freq: 783.99, start: 0.76, dur: 0.15, gain: 0.16 }, // G5
+          { freq: 1046.50, start: 0.93, dur: 0.75, gain: 0.22 }, // C6 hlavní
+          { freq: 1318.51, start: 0.93, dur: 0.75, gain: 0.11 }  // E6 harmonie
+        ];
+
+        notes.forEach((n) => {
+          const osc = audioCtx.createOscillator();
+          const oscHarm = audioCtx.createOscillator();
+          const gainNode = audioCtx.createGain();
+
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(n.freq, now + n.start);
+
+          oscHarm.type = "sine";
+          oscHarm.frequency.setValueAtTime(n.freq * 2, now + n.start);
+
+          const harmGain = audioCtx.createGain();
+          harmGain.gain.setValueAtTime(0.22, now + n.start);
+
+          gainNode.gain.setValueAtTime(0.0001, now + n.start);
+          gainNode.gain.exponentialRampToValueAtTime(n.gain, now + n.start + 0.025);
+          gainNode.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
+
+          osc.connect(gainNode);
+          oscHarm.connect(harmGain);
+          harmGain.connect(gainNode);
+          gainNode.connect(audioCtx.destination);
+
+          osc.start(now + n.start);
+          osc.stop(now + n.start + n.dur + 0.03);
+
+          oscHarm.start(now + n.start);
+          oscHarm.stop(now + n.start + n.dur + 0.03);
+        });
+      } catch (e) {
+        // Pokud zvuk prohlížeč zablokuje, kvíz běží dál bez chyby
+      }
+    }
 
     function renderIntro() {
       app.innerHTML = `
@@ -505,12 +583,18 @@
           </p>
 
           <div class="actions" style="justify-content: center;">
+            <button class="btn-secondary" id="fanfareBtn">🎺 Přehrát fanfáru</button>
             <button class="btn-primary" id="replayBtn">Hrát znovu</button>
           </div>
         </div>
       `;
 
       startConfettiAnimation();
+      playFanfare();
+
+      document.getElementById("fanfareBtn").addEventListener("click", () => {
+        playFanfare();
+      });
 
       document.getElementById("replayBtn").addEventListener("click", () => {
         stopConfettiAnimation();
